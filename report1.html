@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>レシピ一覧 | 台所の記録帳</title>
+<meta name="description" content="作った料理の名前・材料・工程・感想だけを書いた、シンプルなレシピ日記の一覧です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --marigold: #E7A23B;
+    --marigold-deep: #C97F1E;
+    --cream: #FBF3E1;
+    --cream-deep: #F3E6C8;
+    --ink: #3E2E1E;
+    --ink-soft: #6B5842;
+    --herb: #7C8C5A;
+    --herb-deep: #5E6E3F;
+    --paper: #FFFDF7;
+    --line: rgba(62,46,30,0.14);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0; background: var(--cream); color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif; line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,.brand{ font-family: 'Zen Maru Gothic', sans-serif; }
+  a{ color: inherit; }
+
+  /* ---------- header ---------- */
+  header{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(251,243,225,0.92); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-wrap{
+    max-width: 1080px; margin:0 auto; padding: 14px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{ font-weight:900; font-size: 1.25rem; letter-spacing: .02em; display:flex; align-items:center; gap:8px; }
+  .brand .mark{
+    width: 30px; height:30px; border-radius: 50% 50% 50% 6px; background: var(--marigold);
+    display:flex; align-items:center; justify-content:center; font-size: 15px; transform: rotate(-6deg);
+  }
+  nav ul{ list-style:none; display:flex; gap: 28px; margin:0; padding:0; font-size: .92rem; font-weight:500; }
+  nav a{ text-decoration:none; color: var(--ink-soft); position:relative; padding-bottom:4px; }
+  nav a:hover{ color: var(--ink); }
+  nav a.current{ color: var(--marigold-deep); font-weight:700; }
+  nav a.current::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px;
+    background: var(--marigold-deep); border-radius: 2px;
+  }
+
+  /* ---------- page head ---------- */
+  .page-head{ max-width: 780px; margin: 0 auto; padding: 56px 24px 10px; }
+  .page-head .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:.8rem; color: var(--herb-deep); font-weight:700;
+    background: rgba(124,140,90,0.14); padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
+  }
+  .page-head .eyebrow::before{ content:"●"; color: var(--herb); font-size:.6rem; }
+  .page-head h1{ font-size: clamp(1.8rem, 3.4vw, 2.3rem); margin: 0 0 12px; }
+  .page-head p{ color: var(--ink-soft); font-size:.96rem; margin:0; max-width: 56ch; }
+
+  .toc{
+    max-width: 780px; margin: 26px auto 0; padding: 0 24px;
+    display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .toc a{
+    font-size:.82rem; font-weight:700; padding: 7px 16px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: var(--paper); color: var(--ink-soft); text-decoration:none;
+  }
+  .toc a:hover{ border-color: var(--marigold); color: var(--marigold-deep); }
+
+  /* ---------- diary entries ---------- */
+  .diary{ max-width: 780px; margin: 0 auto; padding: 36px 24px 90px; display:flex; flex-direction:column; gap: 26px; }
+
+  .entry{
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px 26px 26px; position:relative; overflow:hidden;
+    box-shadow: 0 10px 24px -18px rgba(62,46,30,0.5);
+    scroll-margin-top: 80px;
+  }
+  .entry::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--marigold); }
+  .entry h2{ font-size: 1.2rem; margin: 0 0 14px; }
+
+  .entry h3{
+    font-size:.8rem; color: var(--herb-deep); letter-spacing:.08em; margin: 18px 0 8px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .entry h3::after{ content:""; flex:1; height:1px; background: var(--line); }
+
+  .entry .for{ font-size:.8rem; color: var(--ink-soft); margin: -6px 0 6px; }
+
+  .entry ul{ list-style:none; margin:0; padding:0; }
+  .entry ul li{
+    display:flex; justify-content:space-between; gap:16px; padding: 6px 2px;
+    border-bottom: 1px dashed var(--line); font-size:.93rem;
+  }
+  .entry ul li:last-child{ border-bottom:none; }
+  .entry ul li span:last-child{ color: var(--ink-soft); white-space:nowrap; }
+
+  .entry ol{ margin:0; padding-left: 1.5em; font-size:.93rem; }
+  .entry ol li{ padding: 2px 0 6px; }
+  .entry ol li::marker{ color: var(--marigold-deep); font-weight:700; }
+
+  .entry p.thought{ margin:0; font-size:.93rem; color: var(--ink-soft); }
+
+  .back{
+    display:inline-flex; align-items:center; gap:8px; margin-top: 8px; font-weight:700; font-size:.9rem;
+    color: var(--marigold-deep); text-decoration:none;
+  }
+  .back:hover{ text-decoration:underline; }
+
+  /* ---------- footer ---------- */
+  footer{ background: var(--ink); color: #D9CBB2; margin-top: 20px; }
+  .footer-wrap{
+    max-width: 1080px; margin:0 auto; padding: 56px 24px 30px;
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr 1.2fr; gap: 40px;
+  }
+  footer h4{ font-family:'Zen Maru Gothic', sans-serif; color: #FBF3E1; font-size:.92rem; margin: 0 0 14px; }
+  footer .brand{ color: #FBF3E1; margin-bottom: 10px; }
+  footer p{ font-size:.85rem; color: #B7A88C; margin: 0 0 14px; }
+  footer ul{ list-style:none; margin:0; padding:0; }
+  footer li{ margin-bottom: 9px; }
+  footer a{ color: #D9CBB2; text-decoration:none; font-size:.86rem; }
+  footer a:hover{ color: var(--marigold); }
+  .contact-form{ display:flex; flex-direction:column; gap:10px; }
+  .contact-form input, .contact-form textarea{
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; padding: 10px 12px; color: #FBF3E1; font-family: inherit; font-size:.86rem;
+  }
+  .contact-form textarea{ resize: vertical; min-height: 70px; }
+  .contact-form button{
+    background: var(--marigold); color: var(--ink); border:none; border-radius: 999px;
+    padding: 10px 18px; font-weight:700; font-size:.86rem; cursor:pointer; align-self:flex-start;
+  }
+  .legal-strip{
+    border-top: 1px solid rgba(255,255,255,0.1); padding: 20px 24px 34px; max-width:1080px; margin:0 auto;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:.76rem; color: #8D7C60;
+  }
+  .ai-notice{ font-size:.76rem; color:#8D7C60; max-width: 640px; }
+
+  @media (max-width: 880px){
+    nav ul{ display:none; }
+    .footer-wrap{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px){
+    .entry{ padding: 20px 18px 22px; }
+    .footer-wrap{ grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ scroll-behavior:auto !important; } }
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline: 2px solid var(--herb-deep); outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand"><span class="mark">🍚</span>台所の記録帳</div>
+    <nav>
+      <ul>
+        <li><a href="index.html">きろく</a></li>
+        <li><a href="blog.html">にっき</a></li>
+        <li><a href="column.html" class="current">コラム</a></li>
+        <li><a href="about.html">about</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="page-head">
+    <span class="eyebrow">RECIPES</span>
+    <h1>レシピ一覧</h1>
+    <p>作った料理の名前、材料、工程、感想だけを書いた、シンプルな日記です。</p>
+  </div>
+
+  <nav class="toc" aria-label="レシピの目次">
+    <a href="#r1">白菜と豚バラの重ね鍋</a>
+    <a href="#r2">きんぴらごぼう</a>
+    <a href="#r3">焚き火風スープ</a>
+    <a href="#r4">昆布と鰹の合わせだし</a>
+    <a href="#r5">焼き味噌おにぎり</a>
+    <a href="#r6">ありあわせ味噌汁</a>
+    <a href="#r7">ほうじ茶ミルクティー</a>
+  </nav>
+
+  <div class="diary">
+
+    <article class="entry" id="r1">
+      <h2>白菜と豚バラの重ね鍋</h2>
+      <p class="for">2人分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>白菜</span><span>500g</span></li>
+        <li><span>豚バラ薄切り肉</span><span>200g</span></li>
+        <li><span>だし（昆布と鰹の合わせ）</span><span>300ml</span></li>
+        <li><span>酒</span><span>大さじ2</span></li>
+        <li><span>しょうゆ</span><span>小さじ1</span></li>
+        <li><span>塩</span><span>小さじ1/3</span></li>
+        <li><span>ポン酢・柚子胡椒</span><span>お好みで</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>白菜の葉をはがして洗う。豚バラは半分の長さに切る。</li>
+        <li>白菜と豚バラを交互に重ねる。</li>
+        <li>5cm幅に切り、断面を上にして鍋に立てて並べる。</li>
+        <li>だし、酒、しょうゆ、塩を回しかけ、ふたをして中火にかける。沸騰したら弱めの中火で10〜15分煮る。</li>
+        <li>白菜がしんなりしたら完成。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">だしを昆布と鰹の合わせにしたら味が締まった。家族にも好評。次は柚子胡椒を添えたい。</p>
+    </article>
+
+    <article class="entry" id="r2">
+      <h2>きんぴらごぼう</h2>
+      <p class="for">2人分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>ごぼう</span><span>1本（150g）</span></li>
+        <li><span>にんじん</span><span>1/2本</span></li>
+        <li><span>ごま油</span><span>大さじ1</span></li>
+        <li><span>砂糖</span><span>大さじ1</span></li>
+        <li><span>しょうゆ</span><span>大さじ1.5</span></li>
+        <li><span>みりん</span><span>大さじ1</span></li>
+        <li><span>酒</span><span>大さじ1</span></li>
+        <li><span>白ごま</span><span>適量</span></li>
+        <li><span>鷹の爪（輪切り）</span><span>少々</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>ごぼうとにんじんを細切りにする。ごぼうは水に5分さらして水気を切る。</li>
+        <li>フライパンにごま油と鷹の爪を入れて中火で熱し、ごぼうとにんじんを2〜3分炒める。</li>
+        <li>砂糖、しょうゆ、みりん、酒を加え、汁気がほとんどなくなるまで炒める。</li>
+        <li>火を止めて白ごまを振る。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">冷めても味がなじんで美味しかった。翌日のお弁当にも回しやすい。</p>
+    </article>
+
+    <article class="entry" id="r3">
+      <h2>焚き火風スープ</h2>
+      <p class="for">2人分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>厚切りベーコン</span><span>100g</span></li>
+        <li><span>じゃがいも</span><span>2個</span></li>
+        <li><span>玉ねぎ</span><span>1個</span></li>
+        <li><span>にんじん</span><span>1/2本</span></li>
+        <li><span>水</span><span>400ml</span></li>
+        <li><span>コンソメ（固形）</span><span>1個</span></li>
+        <li><span>塩・こしょう</span><span>少々</span></li>
+        <li><span>粗挽き黒こしょう</span><span>仕上げに</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>ベーコンは1cm幅、野菜は大きめの一口大に切る。</li>
+        <li>鍋でベーコンを中火で炒め、脂が出たら玉ねぎ、にんじん、じゃがいもを加えて軽く炒める。</li>
+        <li>水とコンソメを加え、ふたをして野菜がやわらかくなるまで15分ほど煮る。</li>
+        <li>塩・こしょうで味を整え、黒こしょうを振る。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">野菜を大きめに切ったら食べごたえが出て、焚き火めしっぽくなった。パンを添えるのが合う。</p>
+    </article>
+
+    <article class="entry" id="r4">
+      <h2>昆布と鰹の合わせだし</h2>
+      <p class="for">約1L分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>水</span><span>1L</span></li>
+        <li><span>昆布</span><span>10g</span></li>
+        <li><span>削り節</span><span>20g</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>鍋に水と昆布を入れ、30分以上おく。</li>
+        <li>弱めの中火にかけ、沸騰する直前に昆布を取り出す。</li>
+        <li>沸騰したら削り節を入れ、火を止めて2〜3分おく。</li>
+        <li>ざるにキッチンペーパーを敷いてこす。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">丁寧に取った日は、味噌汁も鍋も味がぐっと決まる。余った分は製氷皿で凍らせておくと平日に使いやすい。</p>
+    </article>
+
+    <article class="entry" id="r5">
+      <h2>焼き味噌おにぎり</h2>
+      <p class="for">2個分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>ご飯</span><span>300g</span></li>
+        <li><span>味噌</span><span>大さじ1</span></li>
+        <li><span>みりん</span><span>小さじ1</span></li>
+        <li><span>砂糖</span><span>小さじ1/2</span></li>
+        <li><span>刻みねぎ</span><span>あれば少々</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>味噌、みりん、砂糖をよく混ぜる。</li>
+        <li>ご飯を2等分して、ふんわり三角に握る。</li>
+        <li>おにぎりの表面に味噌だれを薄く塗る。</li>
+        <li>フライパンまたはトースターで、焦げ目がつくまで両面をさっと焼く。あればねぎを散らす。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">味噌は焦げやすいので、弱めの火でこまめに様子を見るのが大事。香ばしくておやつにもなる。</p>
+    </article>
+
+    <article class="entry" id="r6">
+      <h2>ありあわせ味噌汁</h2>
+      <p class="for">2人分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>だし</span><span>400ml</span></li>
+        <li><span>冷蔵庫の野菜（合計）</span><span>150gほど</span></li>
+        <li><span>味噌</span><span>大さじ1.5〜2</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>野菜は火の通りやすい大きさに切る。</li>
+        <li>鍋にだしと硬い野菜を入れて火にかけ、やわらかくなったら残りの野菜を加える。</li>
+        <li>火を弱めて味噌を溶き入れ、沸騰直前で火を止める。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">味噌の量は味見をしながら決めた。分量通りでなくても、その日の記録として残しておく。</p>
+    </article>
+
+    <article class="entry" id="r7">
+      <h2>ほうじ茶ミルクティー</h2>
+      <p class="for">1杯分</p>
+      <h3>材料</h3>
+      <ul>
+        <li><span>ほうじ茶（茶葉）</span><span>大さじ1</span></li>
+        <li><span>水</span><span>100ml</span></li>
+        <li><span>牛乳</span><span>150ml</span></li>
+        <li><span>砂糖またははちみつ</span><span>小さじ1</span></li>
+      </ul>
+      <h3>工程</h3>
+      <ol>
+        <li>小鍋に水と茶葉を入れて火にかけ、沸騰したら弱火で1分煮出す。</li>
+        <li>牛乳を加え、沸騰直前まで温める。</li>
+        <li>茶こしでこしながらカップに注ぎ、砂糖またははちみつを溶かす。</li>
+      </ol>
+      <h3>感想</h3>
+      <p class="thought">茶葉を少し多めにすると、牛乳に負けない香りになった。</p>
+    </article>
+
+    <a href="column.html" class="back">← コラムに戻る</a>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-wrap">
+    <div>
+      <div class="brand" style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.05rem;">
+        <span class="mark" style="width:26px;height:26px;font-size:13px;">🍚</span>台所の記録帳
+      </div>
+      <p>毎日の食卓と、うまくいった料理・いかなかった料理の記録。ひとりぶんの台所ノートです。</p>
+    </div>
+    <div>
+      <h4>ページ</h4>
+      <ul>
+        <li><a href="index.html">きろく（トップ）</a></li>
+        <li><a href="blog.html">にっき</a></li>
+        <li><a href="column.html">コラム</a></li>
+        <li><a href="about.html">about</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>ほかの場所</h4>
+      <ul>
+        <li><a href="https://azaleacreativeroom888.github.io/" target="_blank" rel="noopener">Azalea Creative Room</a></li>
+        <li><a href="https://kakuyomu.jp/" target="_blank" rel="noopener">Kakuyomu（小説）</a></li>
+        <li><a href="https://www.pixiv.net/" target="_blank" rel="noopener">Pixiv（イラスト）</a></li>
+        <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube（リリポピ）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>お便り</h4>
+      <form class="contact-form" action="https://formspree.io/f/maqvpvoz" method="POST">
+        <input type="text" name="name" placeholder="お名前" required>
+        <input type="email" name="email" placeholder="メールアドレス" required>
+        <textarea name="message" placeholder="感想や質問など" required></textarea>
+        <button type="submit">送信する</button>
+      </form>
+    </div>
+  </div>
+  <div class="legal-strip">
+    <span>© 2026 台所の記録帳 / Azalea Creative Room</span>
+    <span class="ai-notice">当サイトのテキスト・写真・イラストはAIの学習データとしての利用を禁止します。</span>
+  </div>
+</footer>
+
+</body>
+</html>
