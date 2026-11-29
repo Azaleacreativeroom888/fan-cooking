@@ -170,6 +170,90 @@
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
     outline: 2px solid var(--herb-deep); outline-offset: 2px;
   }
+
+  /* ---------- link box ---------- */
+  .linkbox-wrap{ max-width: 700px; margin: 28px auto 0; padding: 0 24px; }
+  .linkbox{
+    display:flex; align-items:center; gap:16px; text-decoration:none; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 20px; position:relative; overflow:hidden;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .linkbox::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--marigold); }
+  .linkbox:hover{ transform: translateY(-2px); border-color: rgba(231,162,59,0.55); }
+  .linkbox-icon{
+    width:44px; height:44px; border-radius:10px; flex-shrink:0; font-size:1.4rem;
+    background: rgba(231,162,59,0.16); display:flex; align-items:center; justify-content:center;
+  }
+  .linkbox-text{ min-width:0; }
+  .linkbox-name{ display:block; font-family:'Zen Maru Gothic', sans-serif; font-weight:900; font-size:1rem; }
+  .linkbox-desc{ display:block; font-size:.8rem; color: var(--ink-soft); }
+  .linkbox-arrow{ margin-left:auto; color: var(--marigold-deep); font-size:1.4rem; flex-shrink:0; }
+
+  /* ---------- recipe trigger ---------- */
+  .post{ position:relative; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .post:hover{ transform: translateY(-2px); border-color: rgba(231,162,59,0.55); }
+  .post:focus-within{ border-color: var(--marigold); box-shadow: 0 0 0 3px rgba(231,162,59,0.22); }
+  .recipe-btn{
+    margin-top: 16px; display:inline-flex; align-items:center; gap:6px;
+    background: rgba(231,162,59,0.16); color: var(--marigold-deep); border:none; border-radius: 999px;
+    font-family: inherit; font-weight:700; font-size:.84rem; padding: 8px 16px; cursor:pointer;
+  }
+  .recipe-btn::after{ content:""; position:absolute; inset:0; border-radius: 12px; }
+  .recipe-btn:focus-visible{ outline:none; }
+  .post:hover .recipe-btn{ background: var(--marigold); color: var(--paper); }
+
+  /* ---------- recipe dialog ---------- */
+  dialog.recipe-dialog{
+    width: min(620px, calc(100% - 32px)); max-height: calc(100vh - 48px);
+    border:none; border-radius: 16px; padding:0; color: var(--ink);
+    background: var(--paper); box-shadow: 0 30px 60px -20px rgba(62,46,30,0.55);
+    overflow:hidden;
+  }
+  dialog.recipe-dialog::backdrop{ background: rgba(62,46,30,0.55); backdrop-filter: blur(2px); }
+  .recipe-head{
+    position:relative; background: var(--marigold);
+    padding: 22px 64px 18px 26px; color: var(--paper);
+  }
+  .recipe-head .from{ font-size:.74rem; font-weight:700; letter-spacing:.08em; opacity:.92; }
+  .recipe-head h2{ margin: 4px 0 0; font-size: 1.35rem; line-height:1.4; }
+  .recipe-close{
+    position:absolute; top:14px; right:14px; width:38px; height:38px; border-radius:50%;
+    border:none; background: rgba(255,253,247,0.25); color: var(--paper);
+    font-size:1.3rem; line-height:1; cursor:pointer;
+  }
+  .recipe-close:hover{ background: rgba(255,253,247,0.4); }
+  .recipe-close:focus-visible{ outline: 2px solid var(--paper); outline-offset: 2px; }
+  .recipe-scroll{ overflow-y:auto; max-height: calc(100vh - 48px - 90px); padding: 22px 26px 28px; }
+  .recipe-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 8px; }
+  .recipe-chips span{
+    font-size:.76rem; font-weight:700; color: var(--herb-deep); background: rgba(124,140,90,0.14);
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .recipe-scroll h3{
+    font-size: .95rem; margin: 22px 0 10px; display:flex; align-items:center; gap:10px;
+  }
+  .recipe-scroll h3::after{ content:""; flex:1; height:1px; background: var(--line); }
+  .ing{ list-style:none; margin:0; padding:0; }
+  .ing li{
+    display:flex; justify-content:space-between; gap:16px; padding: 8px 2px;
+    border-bottom: 1px dashed var(--line); font-size:.92rem;
+  }
+  .ing li span:last-child{ color: var(--ink-soft); white-space:nowrap; }
+  .steps{ list-style:none; margin:0; padding:0; counter-reset: step; }
+  .steps li{
+    counter-increment: step; position:relative; padding: 0 0 16px 44px; font-size:.92rem; color: var(--ink);
+  }
+  .steps li::before{
+    content: counter(step); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%;
+    background: var(--marigold); color: var(--paper); font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900; font-size:.85rem; display:flex; align-items:center; justify-content:center;
+  }
+  .memo{
+    background: var(--cream); border-left: 4px solid var(--herb); border-radius: 8px;
+    padding: 14px 16px; font-size:.88rem; color: var(--ink-soft); margin: 6px 0 0;
+  }
+  body.dialog-open{ overflow:hidden; }
 </style>
 </head>
 <body>
@@ -193,7 +277,18 @@
   <div class="page-head">
     <span class="eyebrow">COLUMN</span>
     <h1>コラム</h1>
-    <p>料理にまつわる漫画のファンアートと、思ったことのコラムを、種類で分けずに時系列でそのまま並べています。</p>
+    <p>料理にまつわる漫画のファンアートと、思ったことのコラムを、種類で分けずに時系列でそのまま並べています。気になった投稿を開くと、関連するレシピが見られます。</p>
+  </div>
+
+  <div class="linkbox-wrap">
+    <a class="linkbox" href="report1.html">
+      <span class="linkbox-icon" aria-hidden="true">📒</span>
+      <span class="linkbox-text">
+        <span class="linkbox-name">レシピ一覧</span>
+        <span class="linkbox-desc">名前・材料・工程・感想だけのシンプルな日記</span>
+      </span>
+      <span class="linkbox-arrow" aria-hidden="true">›</span>
+    </a>
   </div>
 
   <div class="feed">
@@ -207,6 +302,7 @@
         <h2>「作り置き」という言葉に感じる、ちょっとした圧</h2>
         <p>週末に何品も仕込んでおく人の投稿を見るたびに感心しつつ、少し息苦しさも覚える。うちは前日の残りをどう転用するかを考えるくらいがちょうどいい。</p>
         <p>記録をつけ始めてから、無理に増やさなくても十分だと思えるようになった。</p>
+        <button type="button" class="recipe-btn" data-recipe="kinpira" aria-label="きんぴらごぼうのレシピを見る">レシピを見る <span aria-hidden="true">→</span></button>
       </div>
     </article>
 
@@ -215,10 +311,11 @@
         <span class="kind kind-art">ファンアート</span>
         <span class="date">2026.07.14</span>
       </div>
-      <div class="art-frame">🐻</div>
+      <div class="art-frame" aria-hidden="true">🐻</div>
       <div class="body">
         <p class="cap">狩りの合間の焚き火めし、というテーマで描いてみた一枚。鍋の湯気の描き方に苦戦しました。</p>
         <div class="tag-row"><span>ファンアート</span><span>ラクガキ</span></div>
+        <button type="button" class="recipe-btn" data-recipe="takibi" aria-label="焚き火風スープのレシピを見る">レシピを見る <span aria-hidden="true">→</span></button>
       </div>
     </article>
 
@@ -230,6 +327,7 @@
       <div class="body">
         <h2>だしを取る日と、白だしに頼る日があっていい</h2>
         <p>丁寧に昆布と鰹でだしを引く日もあれば、平日は白だし一本で済ませる日もある。両方あっていいと最近ようやく思えるようになった。</p>
+        <button type="button" class="recipe-btn" data-recipe="dashi" aria-label="昆布と鰹の合わせだしのレシピを見る">レシピを見る <span aria-hidden="true">→</span></button>
       </div>
     </article>
 
@@ -238,10 +336,11 @@
         <span class="kind kind-art">ファンアート</span>
         <span class="date">2026.07.02</span>
       </div>
-      <div class="art-frame">🍙</div>
+      <div class="art-frame" aria-hidden="true">🍙</div>
       <div class="body">
         <p class="cap">好きな漫画のキャラが握りそうなおにぎりを想像して描いたもの。具は焼き味噌で。</p>
         <div class="tag-row"><span>ファンアート</span><span>おにぎり</span></div>
+        <button type="button" class="recipe-btn" data-recipe="onigiri" aria-label="焼き味噌おにぎりのレシピを見る">レシピを見る <span aria-hidden="true">→</span></button>
       </div>
     </article>
 
@@ -253,6 +352,7 @@
       <div class="body">
         <h2>レシピ通りに作らない日の方が、記録として面白い</h2>
         <p>手順通りにきれいにできた日の記録より、勘で調味料を足して失敗した日の記録の方があとで読み返すと発見が多い。だから失敗もそのまま書くようにしている。</p>
+        <button type="button" class="recipe-btn" data-recipe="misoshiru" aria-label="ありあわせ味噌汁のレシピを見る">レシピを見る <span aria-hidden="true">→</span></button>
       </div>
     </article>
 
@@ -261,10 +361,11 @@
         <span class="kind kind-art">ファンアート</span>
         <span class="date">2026.06.15</span>
       </div>
-      <div class="art-frame">🍵</div>
+      <div class="art-frame" aria-hidden="true">🍵</div>
       <div class="body">
         <p class="cap">お茶を淹れるシーンが好きな作品があって、その所作を思い出しながら描いた練習絵です。</p>
         <div class="tag-row"><span>ファンアート</span><span>練習</span></div>
+        <button type="button" class="recipe-btn" data-recipe="hojicha" aria-label="ほうじ茶ミルクティーのレシピを見る">レシピを見る <span aria-hidden="true">→</span></button>
       </div>
     </article>
 
@@ -315,6 +416,107 @@
     <span class="ai-notice">当サイトのテキスト・写真・イラストはAIの学習データとしての利用を禁止します。</span>
   </div>
 </footer>
+
+
+<dialog class="recipe-dialog" id="recipe-dialog" aria-labelledby="recipe-title">
+  <div class="recipe-head">
+    <div class="from" id="recipe-from"></div>
+    <h2 id="recipe-title"></h2>
+    <button type="button" class="recipe-close" id="recipe-close" aria-label="レシピを閉じる">×</button>
+  </div>
+  <div class="recipe-scroll">
+    <div class="recipe-chips" id="recipe-chips"></div>
+    <h3>材料</h3>
+    <ul class="ing" id="recipe-ing"></ul>
+    <h3>作り方</h3>
+    <ol class="steps" id="recipe-steps"></ol>
+    <h3>メモ</h3>
+    <p class="memo" id="recipe-memo"></p>
+  </div>
+</dialog>
+
+<script>
+  const RECIPES = {
+    kinpira: {
+      title: "きんぴらごぼう", chips: ["2人分", "約15分", "作り置き向き"],
+      ing: [["ごぼう","1本（150g）"],["にんじん","1/2本"],["ごま油","大さじ1"],["砂糖","大さじ1"],["しょうゆ","大さじ1.5"],["みりん","大さじ1"],["酒","大さじ1"],["白ごま","適量"],["鷹の爪（輪切り）","少々"]],
+      steps: ["ごぼうとにんじんを細切りにする。ごぼうは水に5分さらして水気を切る。","フライパンにごま油と鷹の爪を入れて中火で熱し、ごぼうとにんじんを2〜3分炒める。","砂糖、しょうゆ、みりん、酒を加え、汁気がほとんどなくなるまで炒めからめる。","火を止めて白ごまを振る。"],
+      memo: "冷めても味がなじんで美味しいので、翌日のお弁当にも回しやすい。"
+    },
+    takibi: {
+      title: "焚き火風スープ", chips: ["2人分", "約25分", "鍋ひとつ"],
+      ing: [["厚切りベーコン","100g"],["じゃがいも","2個"],["玉ねぎ","1個"],["にんじん","1/2本"],["水","400ml"],["コンソメ（固形）","1個"],["塩・こしょう","少々"],["粗挽き黒こしょう","仕上げに"]],
+      steps: ["ベーコンは1cm幅、野菜は大きめの一口大に切る。","鍋でベーコンを中火で炒め、脂が出たら玉ねぎ、にんじん、じゃがいもを加えて軽く炒める。","水とコンソメを加え、ふたをして野菜がやわらかくなるまで15分ほど煮る。","塩・こしょうで味を整え、黒こしょうを振る。"],
+      memo: "野菜は大きめに切ると焚き火めしっぽい食べごたえになる。パンを添えるのが合う。"
+    },
+    dashi: {
+      title: "昆布と鰹の合わせだし", chips: ["約1L分", "約40分（浸水含む）", "基本"],
+      ing: [["水","1L"],["昆布","10g"],["削り節","20g"]],
+      steps: ["鍋に水と昆布を入れ、30分以上おく。","弱めの中火にかけ、沸騰する直前に昆布を取り出す。","沸騰したら削り節を入れ、火を止めて2〜3分おく。","ざるにキッチンペーパーを敷いてこす。"],
+      memo: "余った分は冷蔵で2〜3日。製氷皿で凍らせておくと平日に使いやすい。"
+    },
+    onigiri: {
+      title: "焼き味噌おにぎり", chips: ["2個分", "約15分", "おやつにも"],
+      ing: [["ご飯","300g"],["味噌","大さじ1"],["みりん","小さじ1"],["砂糖","小さじ1/2"],["刻みねぎ","あれば少々"]],
+      steps: ["味噌、みりん、砂糖をよく混ぜる。","ご飯を2等分して、ふんわり三角に握る。","おにぎりの表面に味噌だれを薄く塗る。","フライパンまたはトースターで、焦げ目がつくまで両面をさっと焼く。あればねぎを散らす。"],
+      memo: "味噌は焦げやすいので、弱めの火でこまめに様子を見る。"
+    },
+    misoshiru: {
+      title: "ありあわせ味噌汁", chips: ["2人分", "約10分", "勘でOK"],
+      ing: [["だし","400ml"],["冷蔵庫の野菜（合計）","150gほど"],["味噌","大さじ1.5〜2"]],
+      steps: ["野菜は火の通りやすい大きさに切る。","鍋にだしと硬い野菜を入れて火にかけ、やわらかくなったら残りの野菜を加える。","火を弱めて味噌を溶き入れ、沸騰直前で火を止める。"],
+      memo: "味噌の量は味見をしながら決める。分量通りでなくても、その日の記録として残しておく。"
+    },
+    hojicha: {
+      title: "ほうじ茶ミルクティー", chips: ["1杯分", "約10分", "あたたかいの"],
+      ing: [["ほうじ茶（茶葉）","大さじ1"],["水","100ml"],["牛乳","150ml"],["砂糖またははちみつ","小さじ1"]],
+      steps: ["小鍋に水と茶葉を入れて火にかけ、沸騰したら弱火で1分煮出す。","牛乳を加え、沸騰直前まで温める。","茶こしでこしながらカップに注ぎ、砂糖またははちみつを溶かす。"],
+      memo: "茶葉を少し多めにすると、牛乳に負けない香りになる。"
+    }
+  };
+
+  const dialog = document.getElementById('recipe-dialog');
+  const els = {
+    from: document.getElementById('recipe-from'),
+    title: document.getElementById('recipe-title'),
+    chips: document.getElementById('recipe-chips'),
+    ing: document.getElementById('recipe-ing'),
+    steps: document.getElementById('recipe-steps'),
+    memo: document.getElementById('recipe-memo')
+  };
+
+  function openRecipe(id, fromText){
+    const r = RECIPES[id];
+    if(!r) return;
+    els.from.textContent = fromText;
+    els.title.textContent = r.title;
+    els.chips.replaceChildren(...r.chips.map(t => { const s = document.createElement('span'); s.textContent = t; return s; }));
+    els.ing.replaceChildren(...r.ing.map(([n,a]) => {
+      const li = document.createElement('li');
+      const l = document.createElement('span'); l.textContent = n;
+      const q = document.createElement('span'); q.textContent = a;
+      li.append(l,q); return li;
+    }));
+    els.steps.replaceChildren(...r.steps.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    els.memo.textContent = r.memo;
+    dialog.querySelector('.recipe-scroll').scrollTop = 0;
+    document.body.classList.add('dialog-open');
+    dialog.showModal();
+  }
+
+  document.querySelectorAll('.recipe-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const post = btn.closest('.post');
+      const kind = post.querySelector('.kind').textContent;
+      const date = post.querySelector('.date').textContent;
+      openRecipe(btn.dataset.recipe, kind + ' ・ ' + date + ' の投稿から');
+    });
+  });
+
+  document.getElementById('recipe-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'));
+</script>
 
 </body>
 </html>
